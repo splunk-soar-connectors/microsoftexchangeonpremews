@@ -22,7 +22,7 @@ from email.utils import getaddresses, parseaddr, parsedate_to_datetime
 from logging import DEBUG, Filter, LogRecord, getLogger as get_standard_logger
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import ValidationError, field_validator
 from soar_sdk.abstract import SOARClient
 from soar_sdk.app import App
 from soar_sdk.asset import AssetField, BaseAsset, FieldCategory
@@ -415,6 +415,14 @@ class Asset(BaseAsset):
         default=True,
         category=FieldCategory.INGEST,
     )
+
+    @field_validator("first_run_max_emails", "max_containers")
+    @classmethod
+    def validate_email_limit(cls, limit: int) -> int:
+        # A non-positive limit silently stops polling instead of failing.
+        if limit < 1:
+            raise ValueError("Maximum emails for polling must be a positive integer")
+        return limit
 
 
 app = App(
