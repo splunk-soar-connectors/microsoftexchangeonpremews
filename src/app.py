@@ -14,6 +14,7 @@
 import email
 import hashlib
 import importlib.util
+import json
 import os
 import re
 from collections.abc import Callable, Generator, Iterator
@@ -1301,6 +1302,9 @@ def on_es_poll(
                 state.pop(pending_key, None)
 
         if finding is not None:
+            finding.source_record_id = json.dumps(
+                [asset.url, poll_user.lower(), email_id]
+            )
             yield finding
 
     if not is_poll_now and emails_processed < max_emails:
