@@ -587,6 +587,7 @@ def _extract_iocs_and_attachments(
     email_id: str,
     asset: Asset,
     soar: SOARClient,
+    container_id: int | None,
 ) -> Iterator[Artifact]:
     """Extract IOCs and attachments from email MIME content."""
     try:
@@ -597,7 +598,7 @@ def _extract_iocs_and_attachments(
 
     yield from _extract_email_iocs(mail, asset)
 
-    if asset.extract_attachments:
+    if asset.extract_attachments and container_id is not None:
         attachments = extract_email_attachments(mail, include_content=True)
         for att in attachments:
             if not att.content:
@@ -605,20 +606,18 @@ def _extract_iocs_and_attachments(
             try:
                 safe_name = _sanitize_filename(att.filename)
                 file_hash = hashlib.sha256(att.content).hexdigest()
-                vault_info = soar.vault.add(
+                vault_id = soar.vault.create_attachment(
+                    container_id=container_id,
                     file_content=att.content,
                     file_name=safe_name,
-                    container_id=None,
                 )
-                if vault_info:
+                if vault_id:
                     yield Artifact(
                         name="Vault Artifact",
                         label="vault",
                         severity=asset.container_severity,
                         cef={
-                            "vaultId": vault_info.vault_id
-                            if hasattr(vault_info, "vault_id")
-                            else str(vault_info),
+                            "vaultId": vault_id,
                             "fileName": safe_name,
                             "fileSize": att.size,
                             "fileHashSha256": file_hash,
@@ -871,6 +870,7 @@ def on_poll(
             severity=container_dict.get("severity", asset.container_severity),
             data=container_dict.get("data"),
         )
+        # The SDK assigns the saved container ID before resuming this generator.
         yield container
 
         for art_dict in container_dict.get("artifacts", []):
@@ -885,7 +885,7 @@ def on_poll(
 
         if mime_content:
             yield from _extract_iocs_and_attachments(
-                mime_content, email_id, asset, soar
+                mime_content, email_id, asset, soar, container.container_id
             )
 
         emails_processed += 1
