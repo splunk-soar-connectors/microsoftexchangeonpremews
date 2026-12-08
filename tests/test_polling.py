@@ -12,7 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from email.message import EmailMessage
+
+import pytest
 from lxml import etree
+from soar_sdk.apis.vault import Vault
+from soar_sdk.params import OnPollParams
 
 from src import app as ews_app, ews_soap
 
@@ -62,3 +67,60 @@ def test_descending_initial_window_preserves_global_order() -> None:
         "middle-message",
         "old-message",
     ]
+
+
+@pytest.mark.parametrize(
+    "save_result",
+    [(True, "Created", 42), (False, "Duplicate container found", 42)],
+    ids=["new-container", "existing-container"],
+)
+def test_poll_now_saves_attachment_in_email_container(mocker, save_result) -> None:
+    fixture_user = "poller@example.test"
+    asset = ews_app.Asset(
+        username=fixture_user, password=fixture_user, extract_attachments=True
+    )
+    mocker.patch.object(ews_app.app, "_asset", asset, create=True)
+    mocker.patch.object(
+        ews_app.Asset,
+        "ingest_state",
+        new_callable=mocker.PropertyMock,
+        return_value=mocker.Mock(in_transaction=True),
+    )
+    actions = ews_app.app.actions_manager
+    mocker.patch.object(actions, "save_container", return_value=save_result)
+    save_artifacts = mocker.patch.object(actions, "save_artifacts", return_value=None)
+    mocker.patch.object(actions, "add_result")
+
+    helper = mocker.patch.object(ews_app, "EWSHelper").return_value
+    helper.get_folder_id.return_value = "inbox"
+    helper.make_rest_call.return_value = {
+        "m:RootFolder": {"t:Items": {"t:Message": {"t:ItemId": {"@Id": "message-1"}}}}
+    }
+    mail = EmailMessage()
+    mail.set_content("Test email body")
+    content = b"test attachment"
+    mail.add_attachment(
+        content, maintype="application", subtype="octet-stream", filename="sample.bin"
+    )
+    mocker.patch.object(
+        ews_app,
+        "_get_email_mime_content",
+        return_value=(mail.as_string(), {"subject": "Test email"}),
+    )
+    vault = mocker.Mock(spec=Vault)
+    vault.create_attachment.return_value = "vault-1"
+
+    assert ews_app.on_poll(
+        OnPollParams(container_count=1), soar=mocker.Mock(vault=vault)
+    )
+
+    vault.create_attachment.assert_called_once_with(
+        container_id=42, file_content=content, file_name="sample.bin"
+    )
+    saved_artifacts = save_artifacts.call_args.args[0]
+    assert [artifact["name"] for artifact in saved_artifacts] == [
+        "Email Artifact",
+        "Vault Artifact",
+    ]
+    assert saved_artifacts[-1]["container_id"] == 42
+    assert saved_artifacts[-1]["cef"]["vaultId"] == "vault-1"
