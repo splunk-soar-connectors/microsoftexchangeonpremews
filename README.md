@@ -1,7 +1,7 @@
 # Microsoft Exchange On-Premise EWS
 
 Publisher: Splunk <br>
-Connector Version: 4.1.15 <br>
+Connector Version: 4.1.16 <br>
 Product Vendor: Microsoft <br>
 Product Name: Exchange <br>
 Minimum Product Version: 7.0.0
