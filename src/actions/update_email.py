@@ -9,7 +9,6 @@ from soar_sdk.params import Param, Params
 from .. import ews_soap
 from ..helper import EWSHelper
 
-
 if TYPE_CHECKING:
     from ..app import Asset
 

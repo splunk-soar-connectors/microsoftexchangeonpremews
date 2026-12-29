@@ -24,7 +24,6 @@ from soar_sdk.logging import getLogger
 from . import ews_soap
 from .consts import DEFAULT_REQUEST_TIMEOUT
 
-
 logger = getLogger()
 
 

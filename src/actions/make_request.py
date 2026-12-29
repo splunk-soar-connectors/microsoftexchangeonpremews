@@ -24,7 +24,6 @@ from soar_sdk.params import MakeRequestParams, Param
 from ..app import Asset, app
 from ..consts import DEFAULT_REQUEST_TIMEOUT
 
-
 logger = getLogger()
 
 

@@ -19,7 +19,8 @@ from lxml import etree
 from soar_sdk.apis.vault import Vault
 from soar_sdk.params import OnPollParams
 
-from src import app as ews_app, ews_soap
+from src import app as ews_app
+from src import ews_soap
 
 
 def test_latest_first_only_descends_for_initial_window() -> None:

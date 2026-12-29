@@ -20,7 +20,8 @@ import re
 from collections.abc import Callable, Generator, Iterator
 from datetime import UTC
 from email.utils import getaddresses, parseaddr, parsedate_to_datetime
-from logging import DEBUG, Filter, LogRecord, getLogger as get_standard_logger
+from logging import DEBUG, Filter, LogRecord
+from logging import getLogger as get_standard_logger
 from typing import Any
 
 from pydantic import ValidationError
@@ -56,7 +57,6 @@ from . import ews_soap
 from .consts import EWS_INGEST_LATEST_EMAILS
 from .helper import EWSHelper
 from .poll_errors import _setup_reason
-
 
 logger = getLogger()
 
@@ -1267,7 +1267,6 @@ from .actions import (  # noqa: F401
 # Register actions that use custom views
 from .actions.get_email import GetEmailSummary, get_email, render_display_email
 
-
 app.register_action(
     get_email,
     description="Get an email from the server",
@@ -1280,7 +1279,6 @@ app.register_action(
 
 from .actions.resolve_name import render_display_resolve_names, resolve_name
 
-
 app.register_action(
     resolve_name,
     name="lookup email",
@@ -1292,7 +1290,6 @@ app.register_action(
 )
 
 from .actions.update_email import render_update_email, update_email
-
 
 app.register_action(
     update_email,
