@@ -12,7 +12,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from . import (
-    actions,
-    app,
-)
+from . import actions as actions
+from . import app as app
