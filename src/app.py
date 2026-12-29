@@ -89,8 +89,7 @@ class _EmailParserLogFilter(Filter):
                 method, status = args[0], args[3]
                 if (
                     isinstance(method, str)
-                    and method
-                    in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+                    and method in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
                     and type(status) is int
                     and 100 <= status <= 599
                 ):
@@ -143,9 +142,7 @@ def _email_failure_reason(error: Exception) -> str:
         }.get(status, "service_unavailable" if status >= 500 else "http_error")
         return f"HTTP {status} {reason} ({kind})"
     if isinstance(error, ValidationError):
-        issue = error.errors(
-            include_input=False, include_context=False, include_url=False
-        )[0]
+        issue = error.errors(include_input=False, include_context=False, include_url=False)[0]
         field = next(iter(issue["loc"]), "payload")
         if field not in {
             "rule_title",
@@ -460,12 +457,8 @@ def test_connectivity(soar: SOARClient, asset: Asset) -> None:
             raise ValueError("Poll user is required when impersonation is enabled")
         helper.set_target_user(poll_user)
 
-    order = (
-        "Descending" if asset.ingest_manner == EWS_INGEST_LATEST_EMAILS else "Ascending"
-    )
-    field_uri = (
-        "DateTimeCreated" if asset.ingest_time == "created time" else "LastModifiedTime"
-    )
+    order = "Descending" if asset.ingest_manner == EWS_INGEST_LATEST_EMAILS else "Ascending"
+    field_uri = "DateTimeCreated" if asset.ingest_time == "created time" else "LastModifiedTime"
 
     input_xml = ews_soap.xml_get_email_ids(
         poll_user or asset.username, "inbox", order, 0, 1, None, field_uri
@@ -500,9 +493,7 @@ def _extract_hashes_from_text(text: str) -> dict[str, list[str]]:
     return {"md5": md5, "sha1": sha1, "sha256": sha256}
 
 
-def _extract_email_iocs(
-    mail: email.message.Message, asset: Asset
-) -> Iterator[Artifact]:
+def _extract_email_iocs(mail: email.message.Message, asset: Asset) -> Iterator[Artifact]:
     body = extract_email_body(mail)
     body_text = (body.plain_text or "") + (body.html or "")
 
@@ -629,9 +620,7 @@ def _extract_iocs_and_attachments(
                         },
                     )
             except Exception as e:
-                logger.warning(
-                    f"Failed to save attachment {att.filename} to vault: {e}"
-                )
+                logger.warning(f"Failed to save attachment {att.filename} to vault: {e}")
 
 
 def _get_email_mime_content(
@@ -692,9 +681,7 @@ def _get_email_mime_content(
 
 
 @app.on_poll()
-def on_poll(
-    params: OnPollParams, soar: SOARClient, asset: Asset
-) -> Iterator[Container | Artifact]:
+def on_poll(params: OnPollParams, soar: SOARClient, asset: Asset) -> Iterator[Container | Artifact]:
     helper = EWSHelper(asset)
 
     poll_user = asset.poll_user or asset.username
@@ -715,20 +702,14 @@ def on_poll(
         boundary_ids: set[str] = set()
     else:
         is_first_run = state.get("first_run", True)
-        max_emails = (
-            asset.first_run_max_emails if is_first_run else asset.max_containers
-        )
+        max_emails = asset.first_run_max_emails if is_first_run else asset.max_containers
         last_time = state.get("last_time")
         boundary_ids = set(state.get("boundary_ids", []))
 
     order = _poll_order(asset.ingest_manner, last_time)
-    field_uri = (
-        "DateTimeCreated" if asset.ingest_time == "created time" else "LastModifiedTime"
-    )
+    field_uri = "DateTimeCreated" if asset.ingest_time == "created time" else "LastModifiedTime"
 
-    folder_id = helper.get_folder_id(
-        poll_user, asset.poll_folder, asset.is_public_folder
-    )
+    folder_id = helper.get_folder_id(poll_user, asset.poll_folder, asset.is_public_folder)
     if not folder_id:
         folder_id = "inbox"
 
@@ -804,14 +785,10 @@ def on_poll(
         if email_time == latest_time:
             new_boundary_ids.add(email_id)
 
-        mime_content, email_data = _get_email_mime_content(
-            helper, email_id, asset.version
-        )
+        mime_content, email_data = _get_email_mime_content(helper, email_id, asset.version)
 
         subject = email_data.get("subject") or f"Email {email_id[:30]}..."
-        container_name = (
-            f"{subject[:100]}" if subject else f"Email ID: {email_id[:50]}..."
-        )
+        container_name = f"{subject[:100]}" if subject else f"Email ID: {email_id[:50]}..."
 
         container_dict = {
             "name": container_name,
@@ -864,9 +841,7 @@ def on_poll(
 
         container = Container(
             name=container_dict.get("name", container_name),
-            source_data_identifier=container_dict.get(
-                "source_data_identifier", email_id
-            ),
+            source_data_identifier=container_dict.get("source_data_identifier", email_id),
             severity=container_dict.get("severity", asset.container_severity),
             data=container_dict.get("data"),
         )
@@ -965,18 +940,14 @@ def _build_reporter(outer: EmailData, email_id: str) -> FindingEmailReporter | N
     return FindingEmailReporter(**data)
 
 
-def _find_forwarded_attachment(
-    outer_data: EmailData, raw_email: str
-) -> tuple[bytes, str] | None:
+def _find_forwarded_attachment(outer_data: EmailData, raw_email: str) -> tuple[bytes, str] | None:
     """Find a forwarded .eml/.msg attachment in the email.
 
     Checks both parsed attachments and raw MIME parts (for message/rfc822
     parts that the SDK parser does not extract as attachments).
     """
     for att in outer_data.attachments:
-        if att.content and _is_forwarded_email_attachment(
-            att.filename, att.content_type
-        ):
+        if att.content and _is_forwarded_email_attachment(att.filename, att.content_type):
             return att.content, att.filename
 
     mail = email.message_from_string(raw_email)
@@ -1003,18 +974,14 @@ def _format_utc_date(date_str: str | None) -> str:
 
 def _build_forwarded_title(outer_data: EmailData, inner_data: EmailData) -> str:
     reporter = _extract_address(outer_data.headers.from_address) or "Unknown sender"
-    original_sender = (
-        _extract_address(inner_data.headers.from_address) or "Unknown sender"
-    )
+    original_sender = _extract_address(inner_data.headers.from_address) or "Unknown sender"
     subject = inner_data.headers.subject
 
     if subject:
         title = f"{reporter} reported email from {original_sender} - {subject}"
     else:
         date_str = _format_utc_date(inner_data.headers.date)
-        title = (
-            f"{reporter} reported email from {original_sender} - No subject {date_str}"
-        )
+        title = f"{reporter} reported email from {original_sender} - No subject {date_str}"
 
     return title[:200]
 
@@ -1072,9 +1039,7 @@ def _build_forwarded_finding(
     )
 
 
-def _build_direct_finding(
-    email_id: str, raw_email: str, email_data: EmailData
-) -> Finding:
+def _build_direct_finding(email_id: str, raw_email: str, email_data: EmailData) -> Finding:
     """Build a Finding from a regular (non-forwarded) email."""
     body_text = email_data.body.plain_text or email_data.body.html or ""
     email_headers = {k: v for k, v in email_data.to_dict()["headers"].items() if v}
@@ -1108,9 +1073,7 @@ def _build_direct_finding(
     )
 
 
-def _build_finding_from_email(
-    email_id: str, raw_email: str, outer_data: EmailData
-) -> Finding:
+def _build_finding_from_email(email_id: str, raw_email: str, outer_data: EmailData) -> Finding:
     """Build a Finding from an email, detecting forwarded-as-attachment phishing reports."""
     forwarded = _find_forwarded_attachment(outer_data, raw_email)
 
@@ -1118,9 +1081,7 @@ def _build_finding_from_email(
         content, filename = forwarded
         inner_data = _parse_attached_email(content, email_id)
         if inner_data:
-            return _build_forwarded_finding(
-                email_id, content, filename, outer_data, inner_data
-            )
+            return _build_forwarded_finding(email_id, content, filename, outer_data, inner_data)
         logger.warning(
             "Forwarded email attachment could not be parsed; using outer email",
         )
@@ -1147,11 +1108,7 @@ def on_es_poll(
     is_poll_now = params.is_manual_poll()
 
     if is_poll_now:
-        max_emails = (
-            params.container_count
-            if params.container_count > 0
-            else asset.max_containers
-        )
+        max_emails = params.container_count if params.container_count > 0 else asset.max_containers
     else:
         max_emails = asset.max_containers
 
@@ -1161,13 +1118,9 @@ def on_es_poll(
     pending_ids = state.get(pending_key, []) if not is_poll_now else []
 
     order = _poll_order(asset.ingest_manner, last_time)
-    field_uri = (
-        "DateTimeCreated" if asset.ingest_time == "created time" else "LastModifiedTime"
-    )
+    field_uri = "DateTimeCreated" if asset.ingest_time == "created time" else "LastModifiedTime"
 
-    folder_id = helper.get_folder_id(
-        poll_user, asset.poll_folder, asset.is_public_folder
-    )
+    folder_id = helper.get_folder_id(poll_user, asset.poll_folder, asset.is_public_folder)
     if not folder_id:
         if asset.poll_folder:
             raise PollingError("mailbox")
@@ -1188,9 +1141,7 @@ def on_es_poll(
 
     try:
         resp_json = (
-            {}
-            if pending_ids
-            else helper.make_rest_call(input_xml, helper.check_find_response)
+            {} if pending_ids else helper.make_rest_call(input_xml, helper.check_find_response)
         )
     except Exception as e:
         logger.error("ES polling failed at list: %s", _email_failure_reason(e))
@@ -1221,11 +1172,7 @@ def on_es_poll(
                     }
                 )
 
-    email_ids = (
-        list(pending_ids)
-        if pending_ids
-        else _order_email_ids(email_ids, field_uri, order)
-    )
+    email_ids = list(pending_ids) if pending_ids else _order_email_ids(email_ids, field_uri, order)
 
     latest_time = last_time
     emails_processed = 0
@@ -1256,9 +1203,7 @@ def on_es_poll(
         finding = None
         stage = "fetch"
         try:
-            mime_content, email_data = _get_email_mime_content(
-                helper, email_id, asset.version
-            )
+            mime_content, email_data = _get_email_mime_content(helper, email_id, asset.version)
 
             stage = "build"
             subject = email_data.get("subject") or f"Email {email_id[:30]}..."
@@ -1275,9 +1220,7 @@ def on_es_poll(
                         _email_failure_reason(e),
                     )
                 else:
-                    finding = _build_finding_from_email(
-                        email_id[:30], mime_content, outer_data
-                    )
+                    finding = _build_finding_from_email(email_id[:30], mime_content, outer_data)
         except Exception as error:
             finding = None
             logger.warning(
@@ -1302,9 +1245,7 @@ def on_es_poll(
                 state.pop(pending_key, None)
 
         if finding is not None:
-            finding.source_record_id = json.dumps(
-                [asset.url, poll_user.lower(), email_id]
-            )
+            finding.source_record_id = json.dumps([asset.url, poll_user.lower(), email_id])
             yield finding
 
     if not is_poll_now and emails_processed < max_emails:

@@ -107,9 +107,7 @@ def resolve_name(
 
     input_xml = ews_soap.xml_get_resolve_names(params.email)
     try:
-        resp_json = helper.make_rest_call(
-            input_xml, helper.check_resolve_names_response
-        )
+        resp_json = helper.make_rest_call(input_xml, helper.check_resolve_names_response)
     except Exception as e:
         if "ErrorNameResolutionNoResults" in str(e):
             soar.set_message(

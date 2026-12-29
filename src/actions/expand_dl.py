@@ -39,9 +39,7 @@ class ExpandDLSummary(ActionOutput):
     render_as="table",
     read_only=True,
 )
-def list_addresses(
-    params: ExpandDLParams, soar: SOARClient, asset: Asset
-) -> list[DLMember]:
+def list_addresses(params: ExpandDLParams, soar: SOARClient, asset: Asset) -> list[DLMember]:
     helper = EWSHelper(asset)
 
     all_members = []
@@ -60,9 +58,7 @@ def list_addresses(
 
         is_initial_group = current_group == params.group
         try:
-            resp_json = helper.make_rest_call(
-                input_xml, helper.check_expand_dl_response
-            )
+            resp_json = helper.make_rest_call(input_xml, helper.check_expand_dl_response)
         except Exception as e:
             if "ErrorNameResolutionNoResults" in str(e):
                 if is_initial_group:

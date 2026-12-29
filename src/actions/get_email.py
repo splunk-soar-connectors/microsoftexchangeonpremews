@@ -270,16 +270,13 @@ def _ingest_email(
         }
     ]
     artifacts.extend(
-        artifact.model_dump(exclude_none=True)
-        for artifact in _extract_email_iocs(mail, asset)
+        artifact.model_dump(exclude_none=True) for artifact in _extract_email_iocs(mail, asset)
     )
 
     existing_container = target_container_id is not None
     run_automation = True
     raw_text = (
-        raw_email.decode("utf-8", errors="replace")
-        if asset.save_raw_email_to_container
-        else None
+        raw_email.decode("utf-8", errors="replace") if asset.save_raw_email_to_container else None
     )
     if target_container_id is None:
         container = {
@@ -302,9 +299,7 @@ def _ingest_email(
         endpoint = f"/rest/container/{target_container_id}"
         data = soar.get(endpoint).json().get("data") or {}
         if data.get("raw_email") != raw_text:
-            result = soar.post(
-                endpoint, json={"data": {**data, "raw_email": raw_text}}
-            ).json()
+            result = soar.post(endpoint, json={"data": {**data, "raw_email": raw_text}}).json()
             if result.get("failed"):
                 raise ActionFailure("Could not save the raw email to the container")
 
@@ -339,18 +334,14 @@ def _ingest_email(
         )
 
     for index, artifact in enumerate(artifacts):
-        identifier = json.dumps(
-            [email_id, artifact["name"], artifact["cef"]], sort_keys=True
-        )
+        identifier = json.dumps([email_id, artifact["name"], artifact["cef"]], sort_keys=True)
         try:
             soar.artifact.create(
                 {
                     **artifact,
                     "container_id": target_container_id,
                     "severity": asset.container_severity,
-                    "source_data_identifier": hashlib.sha256(
-                        identifier.encode()
-                    ).hexdigest(),
+                    "source_data_identifier": hashlib.sha256(identifier.encode()).hexdigest(),
                     "run_automation": run_automation and index == len(artifacts) - 1,
                 }
             )
@@ -547,9 +538,7 @@ def render_display_email(
     return {"results": results}
 
 
-def get_email(
-    params: GetEmailParams, soar: SOARClient, asset: "Asset"
-) -> GetEmailOutput:
+def get_email(params: GetEmailParams, soar: SOARClient, asset: "Asset") -> GetEmailOutput:
     if not params.id and not params.container_id and not params.vault_id:
         raise ValueError("At least one of id, container_id, or vault_id is required")
 
@@ -627,25 +616,17 @@ def get_email(
 
     mime_content_obj = message.get("t:MimeContent", {})
     mime_content = (
-        mime_content_obj.get("#text")
-        if isinstance(mime_content_obj, dict)
-        else mime_content_obj
+        mime_content_obj.get("#text") if isinstance(mime_content_obj, dict) else mime_content_obj
     ) or ""
 
     body_obj = message.get("t:Body", {})
     body = body_obj.get("#text", "") if isinstance(body_obj, dict) else ""
     body_type = body_obj.get("@BodyType") if isinstance(body_obj, dict) else None
-    body_truncated = (
-        body_obj.get("@IsTruncated") if isinstance(body_obj, dict) else None
-    )
+    body_truncated = body_obj.get("@IsTruncated") if isinstance(body_obj, dict) else None
 
     text_body_obj = message.get("t:TextBody", {})
-    text_body = (
-        text_body_obj.get("#text", "") if isinstance(text_body_obj, dict) else ""
-    )
-    text_body_type = (
-        text_body_obj.get("@BodyType") if isinstance(text_body_obj, dict) else None
-    )
+    text_body = text_body_obj.get("#text", "") if isinstance(text_body_obj, dict) else ""
+    text_body_type = text_body_obj.get("@BodyType") if isinstance(text_body_obj, dict) else None
     text_body_truncated = (
         text_body_obj.get("@IsTruncated") if isinstance(text_body_obj, dict) else None
     )
@@ -659,9 +640,7 @@ def get_email(
         try:
             raw_email = base64.b64decode("".join(mime_content.split()), validate=True)
         except (binascii.Error, ValueError) as error:
-            raise ActionFailure(
-                "Exchange returned invalid email MIME content"
-            ) from error
+            raise ActionFailure("Exchange returned invalid email MIME content") from error
         if not raw_email:
             raise ActionFailure("Exchange returned no email MIME content to ingest")
         ingested_container_id = _ingest_email(
@@ -681,9 +660,7 @@ def get_email(
         container_id=ingested_container_id,
     )
 
-    soar.set_message(
-        f"Subject: {subject}, Create time: {create_time}, Sent time: {sent_time}"
-    )
+    soar.set_message(f"Subject: {subject}, Create time: {create_time}, Sent time: {sent_time}")
     soar.set_summary(summary)
 
     return GetEmailOutput(
@@ -740,9 +717,7 @@ def get_email(
         t_IsOutOfDate=message.get("t:IsOutOfDate"),
         t_AdjacentMeetingCount=message.get("t:AdjacentMeetingCount"),
         t_ConflictingMeetingCount=message.get("t:ConflictingMeetingCount"),
-        t_AssociatedCalendarItemId=_serialize(
-            message.get("t:AssociatedCalendarItemId")
-        ),
+        t_AssociatedCalendarItemId=_serialize(message.get("t:AssociatedCalendarItemId")),
         # Extended properties
         t_ExtendedProperty=_serialize(message.get("t:ExtendedProperty")),
         t_ResponseObjects=_serialize(message.get("t:ResponseObjects")),

@@ -23,9 +23,7 @@ class DeleteEmailParams(Params):
 
 
 class DeleteEmailOutput(ActionOutput):
-    message_id: str | None = OutputField(
-        column_name="Message ID", cef_types=["exchange email id"]
-    )
+    message_id: str | None = OutputField(column_name="Message ID", cef_types=["exchange email id"])
     message: str | None = OutputField(column_name="Status Message")
 
 
@@ -35,9 +33,7 @@ class DeleteEmailOutput(ActionOutput):
     render_as="table",
     read_only=False,
 )
-def delete_email(
-    params: DeleteEmailParams, soar: SOARClient, asset: Asset
-) -> DeleteEmailOutput:
+def delete_email(params: DeleteEmailParams, soar: SOARClient, asset: Asset) -> DeleteEmailOutput:
     helper = EWSHelper(asset)
 
     if asset.use_impersonation:

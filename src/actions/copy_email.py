@@ -60,9 +60,7 @@ class CopyEmailOutput(ActionOutput):
     render_as="table",
     read_only=False,
 )
-def copy_email(
-    params: CopyEmailParams, soar: SOARClient, asset: Asset
-) -> CopyEmailOutput:
+def copy_email(params: CopyEmailParams, soar: SOARClient, asset: Asset) -> CopyEmailOutput:
     helper = EWSHelper(asset)
 
     use_impersonation = asset.use_impersonation and not params.dont_impersonate
@@ -71,9 +69,7 @@ def copy_email(
         target_user = params.impersonate_email or params.email
         helper.set_target_user(target_user)
 
-    folder_id = helper.get_folder_id(
-        params.email, params.folder, params.is_public_folder
-    )
+    folder_id = helper.get_folder_id(params.email, params.folder, params.is_public_folder)
     if not folder_id:
         raise ValueError(f"Could not find folder: {params.folder}")
 

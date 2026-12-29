@@ -104,9 +104,7 @@ def http_action(params: EWSMakeRequestParams, asset: Asset) -> EWSMakeRequestOut
             body = params.body
 
     timeout = params.timeout or DEFAULT_REQUEST_TIMEOUT
-    verify = (
-        params.verify_ssl if params.verify_ssl is not None else asset.verify_server_cert
-    )
+    verify = params.verify_ssl if params.verify_ssl is not None else asset.verify_server_cert
 
     try:
         response = requests.request(

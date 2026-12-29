@@ -65,9 +65,7 @@ def render_update_email(output: list[UpdateEmailOutput]) -> dict:
     return {"results": results}
 
 
-def update_email(
-    params: UpdateEmailParams, soar: SOARClient, asset: "Asset"
-) -> UpdateEmailOutput:
+def update_email(params: UpdateEmailParams, soar: SOARClient, asset: "Asset") -> UpdateEmailOutput:
     helper = EWSHelper(asset)
 
     if asset.use_impersonation:

@@ -76,9 +76,7 @@ def test_descending_initial_window_preserves_global_order() -> None:
 )
 def test_poll_now_saves_attachment_in_email_container(mocker, save_result) -> None:
     fixture_user = "poller@example.test"
-    asset = ews_app.Asset(
-        username=fixture_user, password=fixture_user, extract_attachments=True
-    )
+    asset = ews_app.Asset(username=fixture_user, password=fixture_user, extract_attachments=True)
     mocker.patch.object(ews_app.app, "_asset", asset, create=True)
     mocker.patch.object(
         ews_app.Asset,
@@ -110,9 +108,7 @@ def test_poll_now_saves_attachment_in_email_container(mocker, save_result) -> No
     vault = mocker.Mock(spec=Vault)
     vault.create_attachment.return_value = "vault-1"
 
-    assert ews_app.on_poll(
-        OnPollParams(container_count=1), soar=mocker.Mock(vault=vault)
-    )
+    assert ews_app.on_poll(OnPollParams(container_count=1), soar=mocker.Mock(vault=vault))
 
     vault.create_attachment.assert_called_once_with(
         container_id=42, file_content=content, file_name="sample.bin"

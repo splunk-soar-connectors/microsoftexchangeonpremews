@@ -57,9 +57,7 @@ class EWSHelper:
             try:
                 resp_json = xmltodict.parse(self._clean_xml(r.text))
                 resp_json = json.loads(json.dumps(resp_json))
-                return resp_json["s:Envelope"]["s:Body"]["s:Fault"]["detail"][
-                    "e:Message"
-                ]["#text"]
+                return resp_json["s:Envelope"]["s:Body"]["s:Fault"]["detail"]["e:Message"]["#text"]
             except Exception:
                 pass
         return ""
@@ -97,9 +95,7 @@ class EWSHelper:
                 raise Exception(
                     f"Call failed with HTTP Code: {r.status_code}. Reason: {r.reason}. Details: {detail}"
                 )
-            raise Exception(
-                f"Call failed with HTTP Code: {r.status_code}. Reason: {r.reason}"
-            )
+            raise Exception(f"Call failed with HTTP Code: {r.status_code}. Reason: {r.reason}")
 
         try:
             resp_json = xmltodict.parse(self._clean_xml(r.text))
@@ -123,9 +119,7 @@ class EWSHelper:
                     if resp_class == "Error":
                         code = item.get("m:ResponseCode", "Not Specified")
                         msg = item.get("m:MessageText", "Not Specified")
-                        raise Exception(
-                            f"API failed. Status code: {code}. Message: {msg}"
-                        )
+                        raise Exception(f"API failed. Status code: {code}. Message: {msg}")
             return resp_message
 
         if not isinstance(resp_message, dict):
@@ -141,54 +135,54 @@ class EWSHelper:
 
     # Response check functions
     def check_find_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:FindItemResponse"][
-            "m:ResponseMessages"
-        ]["m:FindItemResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:FindItemResponse"]["m:ResponseMessages"][
+            "m:FindItemResponseMessage"
+        ]
 
     def check_getitem_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:GetItemResponse"][
-            "m:ResponseMessages"
-        ]["m:GetItemResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:GetItemResponse"]["m:ResponseMessages"][
+            "m:GetItemResponseMessage"
+        ]
 
     def check_delete_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:DeleteItemResponse"][
-            "m:ResponseMessages"
-        ]["m:DeleteItemResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:DeleteItemResponse"]["m:ResponseMessages"][
+            "m:DeleteItemResponseMessage"
+        ]
 
     def check_update_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:UpdateItemResponse"][
-            "m:ResponseMessages"
-        ]["m:UpdateItemResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:UpdateItemResponse"]["m:ResponseMessages"][
+            "m:UpdateItemResponseMessage"
+        ]
 
     def check_copy_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:CopyItemResponse"][
-            "m:ResponseMessages"
-        ]["m:CopyItemResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:CopyItemResponse"]["m:ResponseMessages"][
+            "m:CopyItemResponseMessage"
+        ]
 
     def check_move_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:MoveItemResponse"][
-            "m:ResponseMessages"
-        ]["m:MoveItemResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:MoveItemResponse"]["m:ResponseMessages"][
+            "m:MoveItemResponseMessage"
+        ]
 
     def check_expand_dl_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:ExpandDLResponse"][
-            "m:ResponseMessages"
-        ]["m:ExpandDLResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:ExpandDLResponse"]["m:ResponseMessages"][
+            "m:ExpandDLResponseMessage"
+        ]
 
     def check_findfolder_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:FindFolderResponse"][
-            "m:ResponseMessages"
-        ]["m:FindFolderResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:FindFolderResponse"]["m:ResponseMessages"][
+            "m:FindFolderResponseMessage"
+        ]
 
     def check_resolve_names_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:ResolveNamesResponse"][
-            "m:ResponseMessages"
-        ]["m:ResolveNamesResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:ResolveNamesResponse"]["m:ResponseMessages"][
+            "m:ResolveNamesResponseMessage"
+        ]
 
     def check_get_attachment_response(self, resp_json):
-        return resp_json["s:Envelope"]["s:Body"]["m:GetAttachmentResponse"][
-            "m:ResponseMessages"
-        ]["m:GetAttachmentResponseMessage"]
+        return resp_json["s:Envelope"]["s:Body"]["m:GetAttachmentResponse"]["m:ResponseMessages"][
+            "m:GetAttachmentResponseMessage"
+        ]
 
     # Folder utilities
     def get_folder_id(
@@ -272,15 +266,11 @@ class EWSHelper:
 
             resp_json = self.make_rest_call(input_xml, self.check_findfolder_response)
 
-            total_items = resp_json.get("m:RootFolder", {}).get(
-                "@TotalItemsInView", "0"
-            )
+            total_items = resp_json.get("m:RootFolder", {}).get("@TotalItemsInView", "0")
             if total_items == "0":
                 break
 
-            folders = (
-                resp_json.get("m:RootFolder", {}).get("t:Folders", {}).get("t:Folder")
-            )
+            folders = resp_json.get("m:RootFolder", {}).get("t:Folders", {}).get("t:Folder")
             if not folders:
                 break
 
@@ -307,16 +297,12 @@ class EWSHelper:
 def get_string(input_str, charset: str = "utf-8") -> str | None:
     try:
         if input_str:
-            return (
-                UnicodeDammit(input_str).unicode_markup.encode(charset).decode(charset)
-            )
+            return UnicodeDammit(input_str).unicode_markup.encode(charset).decode(charset)
         return None
     except UnicodeDecodeError:
         try:
             if detected := from_bytes(input_str).best():
-                return detected.unicode_markup.encode(detected.encoding).decode(
-                    detected.encoding
-                )
+                return detected.unicode_markup.encode(detected.encoding).decode(detected.encoding)
         except Exception:
             pass
         return None

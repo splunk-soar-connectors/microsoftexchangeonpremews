@@ -83,15 +83,11 @@ class EmailResult(ActionOutput):
     sender_name: str | None = OutputField(column_name="Sender")
     t_DateTimeReceived: str | None = OutputField(column_name="Received Time")
     folder: str | None = OutputField(column_name="Folder", cef_types=["mail folder"])
-    folder_path: str | None = OutputField(
-        column_name="Folder Path", cef_types=["mail folder path"]
-    )
+    folder_path: str | None = OutputField(column_name="Folder Path", cef_types=["mail folder path"])
     t_InternetMessageId: str | None = OutputField(
         column_name="Internet Message ID", cef_types=["internet message id"]
     )
-    message_id: str | None = OutputField(
-        column_name="Message ID", cef_types=["exchange email id"]
-    )
+    message_id: str | None = OutputField(column_name="Message ID", cef_types=["exchange email id"])
     t_ItemId: ItemId | None = None
     t_Sender: Mailbox | None = None
     t_From: Mailbox | None = None
@@ -127,9 +123,7 @@ def _validate_range(email_range: str) -> None:
     render_as="table",
     read_only=True,
 )
-def run_query(
-    params: RunQueryParams, soar: SOARClient, asset: Asset
-) -> list[EmailResult]:
+def run_query(params: RunQueryParams, soar: SOARClient, asset: Asset) -> list[EmailResult]:
     helper = EWSHelper(asset)
 
     if asset.use_impersonation:
@@ -146,9 +140,7 @@ def run_query(
     ):
         raise ValueError("Please specify at least one search criteria")
 
-    folder_id = helper.get_folder_id(
-        params.email, params.folder, params.is_public_folder
-    )
+    folder_id = helper.get_folder_id(params.email, params.folder, params.is_public_folder)
 
     folder_ids = [folder_id] if folder_id else []
     if not folder_ids:
@@ -161,9 +153,7 @@ def run_query(
 
     for fid in folder_ids:
         if params.query:
-            input_xml = ews_soap.get_search_request_aqs(
-                [fid], params.query, params.range
-            )
+            input_xml = ews_soap.get_search_request_aqs([fid], params.query, params.range)
         else:
             input_xml = ews_soap.get_search_request_filter(
                 [fid],

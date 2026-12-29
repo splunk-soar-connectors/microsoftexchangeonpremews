@@ -138,12 +138,8 @@ def xml_get_attachments_data(attachment_ids_to_query):
         T.FieldURI({"FieldURI": "message:InternetMessageId"}),
         T.FieldURI({"FieldURI": "item:DateTimeReceived"}),
         T.FieldURI({"FieldURI": "item:Attachments"}),
-        T.ExtendedFieldURI(
-            {"PropertyTag": EXTENDED_PROPERTY_HEADERS, "PropertyType": "String"}
-        ),
-        T.ExtendedFieldURI(
-            {"PropertyTag": EXTENDED_PROPERTY_BODY_TEXT, "PropertyType": "String"}
-        ),
+        T.ExtendedFieldURI({"PropertyTag": EXTENDED_PROPERTY_HEADERS, "PropertyType": "String"}),
+        T.ExtendedFieldURI({"PropertyTag": EXTENDED_PROPERTY_BODY_TEXT, "PropertyType": "String"}),
         T.FieldURI({"FieldURI": "item:LastModifiedTime"}),
     )
 
@@ -169,12 +165,8 @@ def xml_get_emails_data(email_ids, version):
         T.FieldURI({"FieldURI": "message:Sender"}),
         T.FieldURI({"FieldURI": "message:InternetMessageId"}),
         T.FieldURI({"FieldURI": "item:Categories"}),
-        T.ExtendedFieldURI(
-            {"PropertyTag": EXTENDED_PROPERTY_HEADERS, "PropertyType": "String"}
-        ),
-        T.ExtendedFieldURI(
-            {"PropertyTag": EXTENDED_PROPERTY_BODY_TEXT, "PropertyType": "String"}
-        ),
+        T.ExtendedFieldURI({"PropertyTag": EXTENDED_PROPERTY_HEADERS, "PropertyType": "String"}),
+        T.ExtendedFieldURI({"PropertyTag": EXTENDED_PROPERTY_BODY_TEXT, "PropertyType": "String"}),
         T.FieldURI({"FieldURI": "item:DateTimeReceived"}),
         T.FieldURI({"FieldURI": "item:LastModifiedTime"}),
         T.FieldURI({"FieldURI": "item:Body"}),
@@ -225,9 +217,7 @@ def get_search_request_aqs(folder_ids, aqs, email_range="0-10"):
     elements.append(page)
 
     sort_order = M.SortOrder(
-        T.FieldOrder(
-            {"Order": "Descending"}, T.FieldURI({"FieldURI": "item:DateTimeReceived"})
-        )
+        T.FieldOrder({"Order": "Descending"}, T.FieldURI({"FieldURI": "item:DateTimeReceived"}))
     )
     elements.append(sort_order)
 
@@ -300,9 +290,7 @@ def get_search_request_filter(
         if int_msg_id:
             msg_id_filter = T.IsEqualTo(
                 T.FieldURI({"FieldURI": "message:InternetMessageId"}),
-                T.FieldURIOrConstant(
-                    T.Constant({"Value": _encode_unicode(int_msg_id)})
-                ),
+                T.FieldURIOrConstant(T.Constant({"Value": _encode_unicode(int_msg_id)})),
             )
             filters.append(msg_id_filter)
 
@@ -324,9 +312,7 @@ def get_search_request_filter(
         elements.append(restriction)
 
     sort_order = M.SortOrder(
-        T.FieldOrder(
-            {"Order": "Descending"}, T.FieldURI({"FieldURI": "item:DateTimeReceived"})
-        )
+        T.FieldOrder({"Order": "Descending"}, T.FieldURI({"FieldURI": "item:DateTimeReceived"}))
     )
     elements.append(sort_order)
 
@@ -392,9 +378,7 @@ def get_copy_email(message_id, folder_id):
 def xml_get_root_folder_id(user, root_folder_id="root"):
     folder_shape = M.FolderShape(T.BaseShape("IdOnly"))
     if root_folder_id == "publicfoldersroot":
-        par_folder_id = M.ParentFolderIds(
-            T.DistinguishedFolderId({"Id": root_folder_id})
-        )
+        par_folder_id = M.ParentFolderIds(T.DistinguishedFolderId({"Id": root_folder_id}))
         traversal = {"Traversal": "Shallow"}
     else:
         par_folder_id = M.ParentFolderIds(
@@ -407,9 +391,7 @@ def xml_get_root_folder_id(user, root_folder_id="root"):
     return M.FindFolder(traversal, folder_shape, par_folder_id)
 
 
-def xml_get_children_info(
-    user, child_folder_name=None, parent_folder_id="root", query_range=None
-):
+def xml_get_children_info(user, child_folder_name=None, parent_folder_id="root", query_range=None):
     elements = []
 
     folder_shape = M.FolderShape(
@@ -441,9 +423,7 @@ def xml_get_children_info(
     if child_folder_name:
         display_name_equal_to = T.IsEqualTo(
             T.FieldURI({"FieldURI": "folder:DisplayName"}),
-            T.FieldURIOrConstant(
-                T.Constant({"Value": _encode_unicode(child_folder_name)})
-            ),
+            T.FieldURIOrConstant(T.Constant({"Value": _encode_unicode(child_folder_name)})),
         )
         filters.append(display_name_equal_to)
 
@@ -462,16 +442,12 @@ def xml_get_children_info(
                 )
             )
         elif parent_folder_id == "publicfoldersroot":
-            par_folder_id = M.ParentFolderIds(
-                T.DistinguishedFolderId({"Id": parent_folder_id})
-            )
+            par_folder_id = M.ParentFolderIds(T.DistinguishedFolderId({"Id": parent_folder_id}))
             traversal["Traversal"] = "Shallow"
         else:
             par_folder_id = M.ParentFolderIds(T.FolderId({"Id": parent_folder_id}))
     else:
-        par_folder_id = M.ParentFolderIds(
-            T.DistinguishedFolderId({"Id": parent_folder_id})
-        )
+        par_folder_id = M.ParentFolderIds(T.DistinguishedFolderId({"Id": parent_folder_id}))
 
     if restriction is not None:
         elements.append(restriction)

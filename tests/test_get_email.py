@@ -42,9 +42,7 @@ def exchange(monkeypatch, message):
         "t:MimeContent": {"#text": mime, "@CharacterSet": "UTF-8"},
     }
     make_rest_call = Mock(return_value={"m:Items": {"t:Message": result}})
-    monkeypatch.setattr(
-        "src.actions.get_email.EWSHelper.make_rest_call", make_rest_call
-    )
+    monkeypatch.setattr("src.actions.get_email.EWSHelper.make_rest_call", make_rest_call)
     return exchange_id, mime, result, make_rest_call
 
 
@@ -62,9 +60,7 @@ def soar():
 @pytest.fixture
 def asset():
     fixture_user = "fixture"
-    return Asset(
-        username=fixture_user, password=fixture_user, add_body_to_header_artifacts=True
-    )
+    return Asset(username=fixture_user, password=fixture_user, add_body_to_header_artifacts=True)
 
 
 def render(params, output, summary):
@@ -86,9 +82,7 @@ def render(params, output, summary):
 
 def test_message_id_ingests_into_current_container(exchange, message, soar, asset):
     message_id, mime, _, request = exchange
-    params = GetEmailParams(
-        id=message_id, ingest_email=True, use_current_container=True
-    )
+    params = GetEmailParams(id=message_id, ingest_email=True, use_current_container=True)
 
     output = get_email(params, soar, asset)
 
@@ -122,9 +116,7 @@ def test_message_id_ingests_into_current_container(exchange, message, soar, asse
 
 def test_message_id_fetch_only_makes_no_ingestion_calls(exchange, soar, asset):
     message_id, mime, _, _ = exchange
-    params = GetEmailParams(
-        id=message_id, ingest_email=False, use_current_container=True
-    )
+    params = GetEmailParams(id=message_id, ingest_email=False, use_current_container=True)
 
     output = get_email(params, soar, asset)
 
@@ -168,9 +160,7 @@ def test_ingest_into_new_container_respects_disabled_extraction(exchange, soar, 
 
 
 @pytest.mark.parametrize("source", ["container", "vault"])
-def test_saved_email_processing_failure_is_reported(
-    source, tmp_path, message, soar, asset
-):
+def test_saved_email_processing_failure_is_reported(source, tmp_path, message, soar, asset):
     if source == "container":
         soar.get.return_value = httpx2.Response(
             200,
@@ -194,9 +184,7 @@ def test_saved_email_processing_failure_is_reported(
     soar.set_message.assert_not_called()
 
 
-@pytest.mark.parametrize(
-    "mime, error", [("", "no email MIME"), ("%%%!", "invalid email MIME")]
-)
+@pytest.mark.parametrize("mime, error", [("", "no email MIME"), ("%%%!", "invalid email MIME")])
 def test_requested_ingestion_requires_valid_mime(exchange, soar, asset, mime, error):
     message_id, _, result, _ = exchange
     result["t:MimeContent"] = {"#text": mime}
@@ -212,9 +200,7 @@ def soar_write_error(payload):
     request = httpx2.Request("POST", "https://soar.example.test/rest/artifact")
     response = httpx2.Response(400, request=request, json=payload)
     error = SoarAPIError("SOAR write failed")
-    error.__cause__ = httpx2.HTTPStatusError(
-        "Bad Request", request=request, response=response
-    )
+    error.__cause__ = httpx2.HTTPStatusError("Bad Request", request=request, response=response)
     return error
 
 
